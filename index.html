@@ -26,7 +26,6 @@
       <h1 class="text-2xl font-bold text-slate-900 mb-2">English Flashcards</h1>
       <p class="text-slate-500 text-sm mb-6">בנק המילים האישי שלך — מסונכרן בין הטלפון למחשב.</p>
 
-      <!-- התחברות מייל וסיסמה (עובד חלק באייפון) -->
       <form id="email-login-form" class="space-y-3 text-right mb-4">
         <input type="email" id="login-email" dir="ltr" required placeholder="Email" class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         <input type="password" id="login-password" dir="ltr" required placeholder="Password" class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -49,15 +48,15 @@
 
   <!-- האפליקציה הראשית -->
   <div id="app-screen" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto">
-    
+
     <!-- כותרת עליונה -->
     <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
       <div class="flex items-center gap-2">
         <span class="text-xl">🇬🇧</span>
         <h1 class="font-bold text-lg text-slate-900">English Cards</h1>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="stats-badge" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">0 מילים</span>
+      <div class="flex items-center gap-2.5">
+        <span id="stats-badge" class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0 מילים</span>
         <button id="logout-btn" class="text-xs text-slate-400 hover:text-slate-600">יציאה</button>
       </div>
     </header>
@@ -66,36 +65,100 @@
     <main class="flex-1 p-4 pb-24">
 
       <!-- לשונית 1: תרגול כרטיסיות -->
-      <section id="tab-practice" class="space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex bg-slate-200/70 p-1 rounded-xl text-xs font-medium">
-            <button onclick="setFilter('practice')" id="filter-practice" class="px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-600">לתרגול</button>
-            <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-slate-600">הכל</button>
-            <button onclick="setFilter('mastered')" id="filter-mastered" class="px-3 py-1.5 rounded-lg text-slate-600">שולט</button>
+      <section id="tab-practice" class="space-y-3.5">
+
+        <!-- סינון לפי רמת קושי -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="flex flex-wrap gap-1 text-xs font-medium">
+            <button onclick="setFilter('all')" id="filter-all" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white">הכל</button>
+            <button onclick="setFilter('unrated')" id="filter-unrated" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">⚪ חדש</button>
+            <button onclick="setFilter('hard')" id="filter-hard" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">🔴 קשה</button>
+            <button onclick="setFilter('medium')" id="filter-medium" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">🟡 בינוני</button>
+            <button onclick="setFilter('easy')" id="filter-easy" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">🟢 קל</button>
           </div>
-          <button onclick="shuffleCards()" class="text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-50">🔀 ערבב</button>
         </div>
 
+        <!-- שליטה על גודל סט רנדומלי -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl text-xs font-medium">
+            <span class="text-slate-500 px-1.5">סט:</span>
+            <button onclick="setBatchSize(5)" id="size-5" class="px-2.5 py-1 rounded-lg text-slate-600">5</button>
+            <button onclick="setBatchSize(10)" id="size-10" class="px-2.5 py-1 rounded-lg bg-white shadow-sm text-indigo-600">10</button>
+            <button onclick="setBatchSize(20)" id="size-20" class="px-2.5 py-1 rounded-lg text-slate-600">20</button>
+            <button onclick="setBatchSize(0)" id="size-0" class="px-2.5 py-1 rounded-lg text-slate-600">הכל</button>
+          </div>
+          <button onclick="startNewSession()" class="text-xs bg-white border border-indigo-200 text-indigo-700 font-semibold px-3 py-1.5 rounded-xl hover:bg-indigo-50 active:scale-95 transition">
+            🎲 הגרל סט חדש
+          </button>
+        </div>
+
+        <!-- מצב ריק -->
         <div id="empty-practice" class="hidden bg-white rounded-3xl p-10 text-center border border-slate-100 shadow-sm">
           <div class="text-4xl mb-3">🎉</div>
-          <h2 class="font-bold text-lg mb-1">אין כרטיסיות בקטגוריה הזו</h2>
-          <p class="text-slate-500 text-sm">הוסף מילים חדשות בלשונית "הוספה ואקסל" או החלף סינון.</p>
+          <h2 class="font-bold text-lg mb-1">אין מילים בסינון הזה</h2>
+          <p class="text-slate-500 text-sm">בחר סינון אחר למעלה או הוסף מילים חדשות בלשונית "הוספה ואקסל".</p>
         </div>
 
-        <div id="card-area" class="hidden space-y-4">
-          <div class="text-center text-xs text-slate-400 font-medium" id="card-counter">1 / 1</div>
+        <!-- מסך סיכום סבב (אחרי סיום 10 המילים) -->
+        <div id="session-complete" class="hidden bg-white rounded-3xl p-7 text-center border border-slate-100 shadow-md space-y-5">
+          <div>
+            <div class="text-4xl mb-2">🏆</div>
+            <h2 class="font-bold text-xl text-slate-900">סיימת את הסט!</h2>
+            <p class="text-slate-500 text-sm mt-1">כך דירגת את המילים בסבב הזה:</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3">
+              <div id="sum-hard" class="text-2xl font-bold text-rose-600">0</div>
+              <div class="text-xs text-rose-700 font-medium">🔴 קשה</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3">
+              <div id="sum-medium" class="text-2xl font-bold text-amber-600">0</div>
+              <div class="text-xs text-amber-700 font-medium">🟡 בינוני</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3">
+              <div id="sum-easy" class="text-2xl font-bold text-emerald-600">0</div>
+              <div class="text-xs text-emerald-700 font-medium">🟢 קל</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <button onclick="repeatCurrentSession(false)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-2xl shadow-sm transition active:scale-95">
+              🔄 תרגל שוב את אותו הסט (חזרתיות)
+            </button>
+            <button id="repeat-hard-btn" onclick="repeatCurrentSession(true)" class="hidden w-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold py-3 rounded-2xl transition active:scale-95">
+              🔴 חזור רק על הקשות והבינוניות מהסט
+            </button>
+            <button onclick="startNewSession()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-2xl transition active:scale-95">
+              🎲 הגרל סט חדש
+            </button>
+          </div>
+        </div>
+
+        <!-- אזור הכרטיסייה -->
+        <div id="card-area" class="hidden space-y-3.5">
+          <!-- פס התקדמות -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs text-slate-400 font-medium px-1">
+              <span id="card-counter">1 / 10</span>
+              <button onclick="repeatCurrentSession(false)" class="text-indigo-500 hover:underline">ערבב סט נוכחי</button>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div id="progress-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
 
           <!-- כרטיסייה מתהפכת -->
           <div class="perspective w-full h-80 cursor-pointer" onclick="flipCard()">
             <div id="card-inner" class="preserve-3d relative w-full h-full">
-              
+
               <!-- צד קדמי (עברית) -->
               <div class="backface-hidden absolute inset-0 bg-white rounded-3xl shadow-md border border-slate-100 p-6 flex flex-col items-center justify-between">
                 <div class="w-full flex justify-between items-center">
-                  <span id="card-status-dot" class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium">בתרגול</span>
+                  <span id="card-status-dot" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">⚪ חדש</span>
                   <span class="text-xs text-slate-400">לחץ להיפוך</span>
                 </div>
-                
+
                 <div class="text-center my-auto w-full">
                   <h2 id="card-hebrew" class="text-3xl sm:text-4xl font-bold text-slate-900 mb-5 break-words">תרגום</h2>
                   <div class="flex items-center justify-center">
@@ -138,27 +201,40 @@
             </div>
           </div>
 
-          <!-- כפתורי שליטה -->
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="markMastered(false)" class="bg-white border-2 border-amber-200 text-amber-700 hover:bg-amber-50 font-semibold py-3 rounded-2xl transition active:scale-95">
-              🔄 עדיין מתרגל
-            </button>
-            <button onclick="markMastered(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-2xl shadow-sm transition active:scale-95">
-              ✅ שולט במילה
-            </button>
+          <!-- כפתורי דירוג קושי -->
+          <div>
+            <p class="text-[11px] text-slate-400 text-center mb-1.5">איך הייתה המילה? (לחיצה שומרת ומעבירה הלאה)</p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="rateWord('hard')" class="bg-white border-2 border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold py-3 rounded-2xl transition active:scale-95 text-sm">
+                🔴 קשה
+              </button>
+              <button onclick="rateWord('medium')" class="bg-white border-2 border-amber-200 text-amber-700 hover:bg-amber-50 font-semibold py-3 rounded-2xl transition active:scale-95 text-sm">
+                🟡 בינוני
+              </button>
+              <button onclick="rateWord('easy')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-2xl shadow-sm transition active:scale-95 text-sm">
+                🟢 קל
+              </button>
+            </div>
           </div>
 
-          <!-- ניווט -->
+          <!-- ניווט ידני -->
           <div class="flex justify-between items-center pt-1">
-            <button onclick="prevCard()" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50">→ הקודם</button>
-            <button onclick="nextCard()" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50">הבא ←</button>
+            <button onclick="prevCard()" class="px-5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">→ הקודם</button>
+            <button onclick="nextCard()" class="px-5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">דלג לבא ←</button>
           </div>
         </div>
       </section>
 
       <!-- לשונית 2: בנק מילים -->
-      <section id="tab-list" class="hidden space-y-4">
+      <section id="tab-list" class="hidden space-y-3.5">
         <input type="text" id="search-input" oninput="renderList()" placeholder="🔍 חיפוש מילה באנגלית או בעברית..." class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex flex-wrap gap-1.5 text-xs font-medium">
+          <button onclick="setListFilter('all')" id="list-filter-all" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white">הכל</button>
+          <button onclick="setListFilter('hard')" id="list-filter-hard" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600">🔴 קשה</button>
+          <button onclick="setListFilter('medium')" id="list-filter-medium" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600">🟡 בינוני</button>
+          <button onclick="setListFilter('easy')" id="list-filter-easy" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600">🟢 קל</button>
+          <button onclick="setListFilter('unrated')" id="list-filter-unrated" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600">⚪ חדש</button>
+        </div>
         <div id="words-list" class="space-y-2.5"></div>
       </section>
 
@@ -239,10 +315,34 @@
     const provider = new GoogleAuthProvider();
 
     let allWords = [];
-    let filteredWords = [];
+    let sessionWords = [];
+    let sessionResults = {}; // { wordId: 'hard' | 'medium' | 'easy' }
     let currentIndex = 0;
-    let currentFilter = 'practice';
+    let currentFilter = 'all';
+    let listFilter = 'all';
+    let batchSize = 10; // ברירת מחדל: סט של 10 מילים רנדומליות
     let isFlipped = false;
+
+    const DIFF_META = {
+      hard:    { label: '🔴 קשה',   badgeClass: 'bg-rose-50 text-rose-700 border border-rose-200' },
+      medium:  { label: '🟡 בינוני', badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200' },
+      easy:    { label: '🟢 קל',    badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+      unrated: { label: '⚪ חדש',   badgeClass: 'bg-slate-100 text-slate-600' }
+    };
+
+    function getDifficulty(word) {
+      if (word.difficulty && DIFF_META[word.difficulty]) return word.difficulty;
+      return word.mastered ? 'easy' : 'unrated';
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     // התחברות עם מייל וסיסמה
     document.getElementById('email-login-form').onsubmit = async (e) => {
@@ -259,7 +359,6 @@
       }
     };
 
-    // התחברות עם Google (למחשב)
     document.getElementById('login-btn').onclick = async () => {
       try {
         document.getElementById('login-error').classList.add('hidden');
@@ -288,9 +387,12 @@
       try {
         const q = query(collection(db, "words"), orderBy("createdAt", "desc"));
         const snapshot = await getDocs(q);
-        allWords = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        allWords = snapshot.docs.map(d => {
+          const data = d.data();
+          return { id: d.id, ...data, difficulty: getDifficulty(data) };
+        });
         updateStats();
-        applyFilter();
+        window.startNewSession();
         window.renderList();
       } catch (err) {
         alert("לא ניתן לטעון מילים. ודא שהתחברת עם המייל שהגדרת ב-Firebase Rules.\n" + err.message);
@@ -298,47 +400,93 @@
     }
 
     function updateStats() {
-      const mastered = allWords.filter(w => w.mastered).length;
-      document.getElementById('stats-badge').textContent = `${mastered}/${allWords.length} בשליטה`;
+      const hard = allWords.filter(w => getDifficulty(w) === 'hard').length;
+      const med = allWords.filter(w => getDifficulty(w) === 'medium').length;
+      const easy = allWords.filter(w => getDifficulty(w) === 'easy').length;
+      document.getElementById('stats-badge').textContent = `🔴 ${hard} · 🟡 ${med} · 🟢 ${easy} (${allWords.length})`;
     }
 
-    function applyFilter() {
-      if (currentFilter === 'practice') filteredWords = allWords.filter(w => !w.mastered);
-      else if (currentFilter === 'mastered') filteredWords = allWords.filter(w => w.mastered);
-      else filteredWords = [...allWords];
-      if (currentIndex >= filteredWords.length) currentIndex = 0;
+    window.startNewSession = () => {
+      let pool = allWords;
+      if (currentFilter !== 'all') {
+        pool = allWords.filter(w => getDifficulty(w) === currentFilter);
+      }
+      const shuffled = shuffleArray(pool);
+      sessionWords = batchSize > 0 ? shuffled.slice(0, batchSize) : shuffled;
+      sessionResults = {};
+      currentIndex = 0;
+      document.getElementById('session-complete').classList.add('hidden');
       renderCard();
+    };
+
+    window.repeatCurrentSession = (onlyHardOrMedium) => {
+      let base = [...sessionWords];
+      if (onlyHardOrMedium) {
+        base = base.filter(w => {
+          const r = sessionResults[w.id] || getDifficulty(w);
+          return r === 'hard' || r === 'medium';
+        });
+      }
+      sessionWords = shuffleArray(base);
+      sessionResults = {};
+      currentIndex = 0;
+      document.getElementById('session-complete').classList.add('hidden');
+      renderCard();
+    };
+
+    function showSessionComplete() {
+      document.getElementById('card-area').classList.add('hidden');
+      document.getElementById('empty-practice').classList.add('hidden');
+      document.getElementById('session-complete').classList.remove('hidden');
+
+      let hard = 0, medium = 0, easy = 0;
+      sessionWords.forEach(w => {
+        const d = sessionResults[w.id] || getDifficulty(w);
+        if (d === 'hard') hard++;
+        else if (d === 'medium') medium++;
+        else if (d === 'easy') easy++;
+      });
+
+      document.getElementById('sum-hard').textContent = hard;
+      document.getElementById('sum-medium').textContent = medium;
+      document.getElementById('sum-easy').textContent = easy;
+
+      const repeatHardBtn = document.getElementById('repeat-hard-btn');
+      repeatHardBtn.classList.toggle('hidden', (hard + medium) === 0);
     }
 
     function renderCard() {
       const area = document.getElementById('card-area');
       const empty = document.getElementById('empty-practice');
+      const complete = document.getElementById('session-complete');
+
       isFlipped = false;
       document.getElementById('card-inner').classList.remove('rotate-y-180');
       document.getElementById('mic-feedback').textContent = '';
 
-      if (filteredWords.length === 0) {
+      if (sessionWords.length === 0) {
         area.classList.add('hidden');
+        complete.classList.add('hidden');
         empty.classList.remove('hidden');
         return;
       }
 
       empty.classList.add('hidden');
+      complete.classList.add('hidden');
       area.classList.remove('hidden');
 
-      const card = filteredWords[currentIndex];
-      document.getElementById('card-counter').textContent = `${currentIndex + 1} / ${filteredWords.length}`;
+      const card = sessionWords[currentIndex];
+      document.getElementById('card-counter').textContent = `מילה ${currentIndex + 1} מתוך ${sessionWords.length}`;
+      const pct = Math.round(((currentIndex + 1) / sessionWords.length) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
       document.getElementById('card-english').textContent = card.english;
       document.getElementById('card-hebrew').textContent = card.hebrew;
 
+      const diff = getDifficulty(card);
       const dot = document.getElementById('card-status-dot');
-      if (card.mastered) {
-        dot.textContent = 'שולט ✓';
-        dot.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium';
-      } else {
-        dot.textContent = 'בתרגול';
-        dot.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium';
-      }
+      dot.textContent = DIFF_META[diff].label;
+      dot.className = `text-xs px-2.5 py-1 rounded-full font-medium ${DIFF_META[diff].badgeClass}`;
 
       const exBox = document.getElementById('card-example-box');
       if (card.example && card.example.trim()) {
@@ -349,50 +497,74 @@
       }
     }
 
-    window.currentCard = () => filteredWords[currentIndex];
+    window.currentCard = () => sessionWords[currentIndex];
     window.flipCard = () => {
       isFlipped = !isFlipped;
       document.getElementById('card-inner').classList.toggle('rotate-y-180', isFlipped);
     };
+
     window.nextCard = () => {
-      if (!filteredWords.length) return;
-      currentIndex = (currentIndex + 1) % filteredWords.length;
-      renderCard();
-    };
-    window.prevCard = () => {
-      if (!filteredWords.length) return;
-      currentIndex = (currentIndex - 1 + filteredWords.length) % filteredWords.length;
-      renderCard();
-    };
-    window.shuffleCards = () => {
-      filteredWords.sort(() => Math.random() - 0.5);
-      currentIndex = 0;
-      renderCard();
-    };
-    window.setFilter = (f) => {
-      currentFilter = f;
-      ['practice', 'all', 'mastered'].forEach(id => {
-        const btn = document.getElementById('filter-' + id);
-        btn.className = id === f ? 'px-3 py-1.5 rounded-lg bg-white shadow-sm text-indigo-600' : 'px-3 py-1.5 rounded-lg text-slate-600';
-      });
-      currentIndex = 0;
-      applyFilter();
+      if (!sessionWords.length) return;
+      if (currentIndex + 1 >= sessionWords.length) {
+        showSessionComplete();
+      } else {
+        currentIndex++;
+        renderCard();
+      }
     };
 
-    window.markMastered = async (status) => {
-      const card = filteredWords[currentIndex];
+    window.prevCard = () => {
+      if (!sessionWords.length) return;
+      currentIndex = (currentIndex - 1 + sessionWords.length) % sessionWords.length;
+      renderCard();
+    };
+
+    window.setFilter = (f) => {
+      currentFilter = f;
+      ['all', 'unrated', 'hard', 'medium', 'easy'].forEach(id => {
+        const btn = document.getElementById('filter-' + id);
+        btn.className = id === f
+          ? 'px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white'
+          : 'px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100';
+      });
+      window.startNewSession();
+    };
+
+    window.setBatchSize = (size) => {
+      batchSize = size;
+      [5, 10, 20, 0].forEach(s => {
+        const btn = document.getElementById('size-' + s);
+        btn.className = s === size
+          ? 'px-2.5 py-1 rounded-lg bg-white shadow-sm text-indigo-600'
+          : 'px-2.5 py-1 rounded-lg text-slate-600';
+      });
+      window.startNewSession();
+    };
+
+    window.rateWord = async (level) => {
+      const card = sessionWords[currentIndex];
       if (!card) return;
-      await updateDoc(doc(db, "words", card.id), { mastered: status });
-      card.mastered = status;
+
+      const isMastered = level === 'easy';
+      card.difficulty = level;
+      card.mastered = isMastered;
+      sessionResults[card.id] = level;
+
       const orig = allWords.find(w => w.id === card.id);
-      if (orig) orig.mastered = status;
-      updateStats();
-      if (currentFilter !== 'all') {
-        applyFilter();
-      } else {
-        window.nextCard();
+      if (orig) {
+        orig.difficulty = level;
+        orig.mastered = isMastered;
       }
+
+      updateStats();
       window.renderList();
+      window.nextCard();
+
+      try {
+        await updateDoc(doc(db, "words", card.id), { difficulty: level, mastered: isMastered });
+      } catch (err) {
+        console.error("Error updating difficulty:", err);
+      }
     };
 
     window.speakText = (text) => {
@@ -442,14 +614,13 @@
       const ex = document.getElementById('input-ex').value.trim();
       if (!en || !he) return alert("חובה למלא מילה באנגלית ותרגום לעברית.");
 
-      const newWord = { english: en, hebrew: he, example: ex, mastered: false, createdAt: Date.now() };
+      const newWord = { english: en, hebrew: he, example: ex, difficulty: 'unrated', mastered: false, createdAt: Date.now() };
       const ref = await addDoc(collection(db, "words"), newWord);
       allWords.unshift({ id: ref.id, ...newWord });
       document.getElementById('input-en').value = '';
       document.getElementById('input-he').value = '';
       document.getElementById('input-ex').value = '';
       updateStats();
-      applyFilter();
       window.renderList();
       alert("המילה נשמרה בהצלחה!");
     };
@@ -458,35 +629,55 @@
       if (!confirm("למחוק את המילה הזו?")) return;
       await deleteDoc(doc(db, "words", id));
       allWords = allWords.filter(w => w.id !== id);
+      sessionWords = sessionWords.filter(w => w.id !== id);
+      if (currentIndex >= sessionWords.length) currentIndex = 0;
       updateStats();
-      applyFilter();
+      renderCard();
+      window.renderList();
+    };
+
+    window.setListFilter = (f) => {
+      listFilter = f;
+      ['all', 'hard', 'medium', 'easy', 'unrated'].forEach(id => {
+        const btn = document.getElementById('list-filter-' + id);
+        btn.className = id === f
+          ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white'
+          : 'px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600';
+      });
       window.renderList();
     };
 
     window.renderList = () => {
       const term = (document.getElementById('search-input')?.value || '').toLowerCase();
       const container = document.getElementById('words-list');
-      const items = allWords.filter(w => w.english.toLowerCase().includes(term) || w.hebrew.toLowerCase().includes(term));
+      const items = allWords.filter(w => {
+        const matchesSearch = w.english.toLowerCase().includes(term) || w.hebrew.toLowerCase().includes(term);
+        const matchesDiff = listFilter === 'all' || getDifficulty(w) === listFilter;
+        return matchesSearch && matchesDiff;
+      });
 
       if (!items.length) {
         container.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">לא נמצאו מילים.</p>`;
         return;
       }
 
-      container.innerHTML = items.map(w => `
+      container.innerHTML = items.map(w => {
+        const diff = getDifficulty(w);
+        const meta = DIFF_META[diff];
+        return `
         <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="font-bold text-slate-900" dir="ltr">${w.english}</span>
               <button onclick="speakText('${w.english.replace(/'/g, "\\'")}')" class="text-indigo-500 text-sm">🔊</button>
-              ${w.mastered ? '<span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">שולט</span>' : ''}
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${meta.badgeClass}">${meta.label}</span>
             </div>
-            <div class="text-sm text-slate-600">${w.hebrew}</div>
+            <div class="text-sm text-slate-600 mt-0.5">${w.hebrew}</div>
             ${w.example ? `<div class="text-xs text-slate-400 italic mt-1 truncate" dir="ltr">${w.example}</div>` : ''}
           </div>
           <button onclick="deleteWord('${w.id}')" class="text-slate-300 hover:text-rose-500 p-2 text-lg">🗑️</button>
         </div>
-      `).join('');
+      `}).join('');
     };
 
     window.importExcel = async (event) => {
@@ -509,7 +700,7 @@
         const ex = row[2] ? String(row[2]).trim() : '';
         if (!en || !he || en.toLowerCase() === 'english' || en === 'אנגלית') continue;
         const newRef = doc(collection(db, "words"));
-        batch.set(newRef, { english: en, hebrew: he, example: ex, mastered: false, createdAt: Date.now() + added });
+        batch.set(newRef, { english: en, hebrew: he, example: ex, difficulty: 'unrated', mastered: false, createdAt: Date.now() + added });
         added++;
       }
 
@@ -526,8 +717,8 @@
     window.exportExcel = () => {
       if (!allWords.length) return alert("אין עדיין מילים לייצוא.");
       const data = [
-        ["English", "Hebrew", "Example", "Mastered"],
-        ...allWords.map(w => [w.english, w.hebrew, w.example || "", w.mastered ? "Yes" : "No"])
+        ["English", "Hebrew", "Example", "Difficulty"],
+        ...allWords.map(w => [w.english, w.hebrew, w.example || "", getDifficulty(w)])
       ];
       const ws = XLSX.utils.aoa_to_sheet(data);
       const wb = XLSX.utils.book_new();
